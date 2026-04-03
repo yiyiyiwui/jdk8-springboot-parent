@@ -1,0 +1,59 @@
+server:
+  port: 10006
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092
+    # 如果是集群，则用逗号分隔: localhost:9092,localhost:9093,localhost:9094
+
+    # 消费者配置 (Consumer)
+    consumer:
+      group-id: my-consumer-group             # 消费者组 ID (必须配置)
+      auto-offset-reset: latest               # 没有初始偏移量时: earliest (从头消费) 或 latest (从最新消费)
+      enable-auto-commit: true                # 是否开启自动提交偏移量
+      auto-commit-interval: 1000              # 自动提交间隔 (毫秒)
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+    # 生产者配置 (Producer)
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      # 常用优化: acks=all (保证数据不丢失), retries=3 (失败重试)
+      acks: all
+      retries: 3
+
+    # 监听器配置 (Listener)
+    listener:
+      ack-mode: manual                        # 手动提交模式 (配合 @KafkaListener 手动 ack)
+      concurrency: 3                          # 每个监听容器的线程数
+
+
+# 日志配置 (保留你原有的配置)
+logging:
+  level:
+    root: info
+    com.example: debug
+    org.springframework.web: info
+    org.springframework.security: info
+    org.mybatis: info
+    com.baomidou.mybatisplus: info
+    org.springframework.kafka: warn           # 生产环境建议设为 warn，开发调试可设为 debug
+    org.apache.kafka: warn
+    org.springframework.data.redis: info
+    org.hibernate.SQL: debug
+    org.hibernate.type.descriptor.sql: trace
+  pattern:
+    console: "%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr(%5p) %clr(${PID:- }){magenta} %clr(---){faint} %clr([%15.15t]){faint} %clr(%-40.40logger{39}){cyan} %clr(:){faint} %m%n%xwEx"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+  file:
+    name: logs/app.log
+    max-size: 100MB
+    max-history: 30
+    total-size-cap: 3GB
+  logback:
+    rollingpolicy:
+      file-name-pattern: logs/app-%d{yyyy-MM-dd}.%i.log.gz
+      max-file-size: 100MB
+      max-history: 30
+      total-size-cap: 3GB
+      clean-history-on-start: false
